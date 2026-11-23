@@ -1,0 +1,35 @@
+﻿# Python environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# User uploads
+uploads/
+
+# Backup files
+*.backup
+*.before_*
+*.bak
+
+# Editor settings
+.vscode/
+
+# Temporary files
+*.tmp
+.DS_Store
+
+# Old project backups
+backup_before_report_upgrade/
