@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, jsonify
+import json
 from werkzeug.utils import secure_filename
 from database import (
     init_db,
@@ -9,6 +10,7 @@ from database import (
 from risk_analyser import analyze_dependencies
 import os
 import re
+from packaging.requirements import InvalidRequirement, Requirement
 
 app = Flask(__name__)
 
@@ -47,7 +49,12 @@ def _open_requirements_text(filepath):
 
 
 def parse_requirements(filepath):
-    """Extract package names and versions from requirements.txt."""
+    """Extract package names and exact pinned versions from requirements.txt.
+
+    A version range (for example, ``flask>=3.0``) is not evidence of the
+    version installed in a project. Keep those versions unknown so PyPI and
+    OSV checks do not report results for a guessed version.
+    """
 
     dependencies = []
 
@@ -62,16 +69,36 @@ def parse_requirements(filepath):
             if line.startswith(("-r ", "--", "-e ")):
                 continue
 
-            match = re.match(
-                r"^([A-Za-z0-9_.-]+)\s*(?:==|>=|<=|~=|!=|>|<)?\s*([A-Za-z0-9.*+_-]*)",
-                line
+            # Trailing comments and pip hash options are metadata, not part of
+            # a PEP 508 requirement.
+            requirement_text = line.split("#", 1)[0].strip()
+            requirement_text = re.sub(
+                r"\s+--hash=[^\s]+", "", requirement_text
             )
 
-            if match:
-                dependencies.append({
-                    "package_name": match.group(1),
-                    "current_version": match.group(2) or "Not specified"
-                })
+            try:
+                requirement = Requirement(requirement_text)
+            except InvalidRequirement:
+                continue
+
+            specifiers = list(requirement.specifier)
+            current_version = "Not specified"
+
+            # Only an exact, non-wildcard equality is a usable version pin.
+            # Ranges and environment-marked requirements cannot establish
+            # which version is actually installed.
+            if (
+                requirement.marker is None
+                and len(specifiers) == 1
+                and specifiers[0].operator == "=="
+                and "*" not in specifiers[0].version
+            ):
+                current_version = specifiers[0].version
+
+            dependencies.append({
+                "package_name": requirement.name,
+                "current_version": current_version
+            })
 
     return dependencies
 
@@ -83,6 +110,10 @@ def home():
 
 @app.route("/history")
 def history_page():
+    # Keep a single route: with scan_id it renders the report detail screen,
+    # otherwise it renders the saved-scan ledger.
+    if request.args.get("scan_id") is not None:
+        return render_template("scan_results.html", scan_id=request.args.get("scan_id"))
     return render_template("history.html")
 
 
@@ -163,7 +194,11 @@ def upload_file():
         "high_risk": high_risk,
         "medium_risk": medium_risk,
         "low_risk": low_risk,
-        "overall_risk": analysis["overall_risk_level"]
+        "overall_risk": analysis["overall_update_risk_level"],
+        "overall_update_score": analysis["overall_update_risk_score"],
+        "overall_security_score": analysis["overall_security_risk_score"],
+        "overall_security_level": analysis["overall_security_risk_level"],
+        "score_model": "split-v1"
     }
 
     # Save scan and dependency details
@@ -171,9 +206,16 @@ def upload_file():
 
     return jsonify({
         "message": "Dependency analysis completed successfully",
+        "score_model": analysis["score_model"],
         "scan_id": scan_id,
         "filename": filename,
         "total_dependencies": analysis["total_dependencies"],
+        "overall_update_risk_score": analysis["overall_update_risk_score"],
+        "overall_update_risk_level": analysis["overall_update_risk_level"],
+        "overall_security_risk_score": analysis["overall_security_risk_score"],
+        "overall_security_risk_level": analysis["overall_security_risk_level"],
+        # Keep the original response keys as update-risk aliases for clients
+        # that were built against the first version of the API.
         "overall_risk_score": analysis["overall_risk_score"],
         "overall_risk_level": analysis["overall_risk_level"],
         "vulnerable_dependencies": analysis["vulnerable_dependencies"],
@@ -198,6 +240,14 @@ def history():
 def scan_details(scan_id):
 
     dependencies = get_scan_details(scan_id)
+
+    for dependency in dependencies:
+        try:
+            dependency["vulnerabilities"] = json.loads(
+                dependency.pop("vulnerabilities_json", None) or "[]"
+            )
+        except (TypeError, ValueError):
+            dependency["vulnerabilities"] = []
 
     return jsonify({
         "scan_id": scan_id,

@@ -13,6 +13,7 @@ SEVERITY_WEIGHTS = {
     "HIGH": 35,
     "MEDIUM": 20,
     "LOW": 10,
+    "NONE": 0,
     "UNKNOWN": 15
 }
 
@@ -304,68 +305,89 @@ def get_severity(vulnerability):
 
     return "UNKNOWN"
 
-def calculate_dependency_risk(
-    current_version,
-    latest_version,
-    vulnerabilities
-):
-    """Calculate a transparent score from vulnerabilities and update distance."""
-    score = 0
-
-    for vulnerability in vulnerabilities:
-        score += SEVERITY_WEIGHTS[get_severity(vulnerability)]
-
-    outdated, update_type = compare_versions(
-        current_version,
-        latest_version
-    )
-
-    update_weights = {
-        "major": 20,
-        "minor": 10,
-        "patch": 5
-    }
-
-    if outdated:
-        score += update_weights.get(update_type, 5)
-
-    score = min(score, 100)
-
+def score_level(score):
+    """Map a 0-100 heuristic score to the project's risk bands."""
+    if score is None:
+        return "Unknown"
     if score >= 75:
-        level = "Critical"
-    elif score >= 50:
-        level = "High"
-    elif score >= 25:
-        level = "Medium"
-    else:
-        level = "Low"
+        return "Critical"
+    if score >= 50:
+        return "High"
+    if score >= 25:
+        return "Medium"
+    return "Low"
 
-    return score, level, outdated, update_type
+
+def calculate_update_risk(current_version, latest_version):
+    """Estimate update change risk from the version distance only.
+
+    This transparent baseline is not a compatibility test or learned probability.
+    Security advisories are scored separately by calculate_security_risk.
+    """
+    outdated, update_type = compare_versions(current_version, latest_version)
+    if outdated is None:
+        return None, "Unknown", outdated, update_type
+
+    update_weights = {"major": 65, "minor": 35, "patch": 10}
+    score = update_weights.get(update_type, 0) if outdated else 0
+    return score, score_level(score), outdated, update_type
+
+
+def calculate_security_risk(vulnerabilities):
+    """Score known exposure in the current version from OSV severity."""
+    score = min(
+        sum(
+            SEVERITY_WEIGHTS.get(
+                str(get_severity(item)).upper(),
+                SEVERITY_WEIGHTS["UNKNOWN"]
+            )
+            for item in vulnerabilities
+        ),
+        100
+    )
+    return score, score_level(score)
 
 
 def make_recommendation(
     vulnerabilities,
+    update_score,
+    security_score,
     outdated,
     update_type,
-    analysis_status
+    latest_version,
+    pypi_status,
+    osv_status
 ):
-    """Generate an actionable recommendation."""
-    if analysis_status == "unverified":
-        return "Security status could not be verified. Retry the scan."
+    """Explain update change risk and current security exposure separately."""
+    guidance = []
 
-    if analysis_status == "partial":
-        return "Partial analysis only. Retry unavailable checks before relying on this result."
+    if security_score is None:
+        if osv_status == "not_checked":
+            guidance.append(
+                "Security exposure was not assessed because an exact current version is unavailable."
+            )
+        else:
+            guidance.append("Security exposure could not be verified; retry the OSV check.")
+    elif vulnerabilities:
+        guidance.append(
+            f"Current version has {len(vulnerabilities)} known vulnerability issue(s); prioritize a verified fix."
+        )
+    else:
+        guidance.append("OSV found no known vulnerabilities for the current version.")
 
-    if vulnerabilities:
-        return "Review the reported vulnerabilities and update to a verified fixed version."
+    if update_score is None:
+        guidance.append("Update change risk could not be estimated from the available version data.")
+    elif outdated:
+        guidance.append(
+            f"Updating to {latest_version} is a {update_type} version change; review release notes and run project tests."
+        )
+    else:
+        guidance.append("The current version is up to date according to PyPI.")
 
-    if outdated:
-        return "Update to the latest stable version. Review release notes before upgrading."
+    if pypi_status != "verified":
+        guidance.append("The latest-version check was unavailable; retry the PyPI check.")
 
-    if outdated is False:
-        return "No known vulnerabilities found in the completed checks; version is up to date."
-
-    return "Version comparison is inconclusive. Review the package version manually."
+    return " ".join(guidance)
 
 
 def analyze_single_dependency(dependency):
@@ -389,22 +411,24 @@ def analyze_single_dependency(dependency):
 
     if pypi_status == "verified" and osv_status == "verified":
         analysis_status = "verified"
-    elif pypi_status == "unavailable" or osv_status == "unavailable":
+    elif pypi_status == "verified" or osv_status == "verified":
         analysis_status = "partial"
     else:
         analysis_status = "unverified"
 
-    if analysis_status == "verified":
-        risk_score, risk_level, outdated, update_type = (
-            calculate_dependency_risk(
-                current_version,
-                latest_version,
-                vulnerabilities
-            )
+    if pypi_status == "verified":
+        update_risk_score, update_risk_level, outdated, update_type = (
+            calculate_update_risk(current_version, latest_version)
         )
     else:
-        risk_score = None
-        risk_level = "Unknown"
+        update_risk_score, update_risk_level = None, "Unknown"
+
+    if osv_status == "verified":
+        security_risk_score, security_risk_level = calculate_security_risk(
+            vulnerabilities
+        )
+    else:
+        security_risk_score, security_risk_level = None, "Unknown"
 
     vulnerability_details = []
     all_fixed_versions = set()
@@ -423,9 +447,13 @@ def analyze_single_dependency(dependency):
 
     recommendation = make_recommendation(
         vulnerabilities,
+        update_risk_score,
+        security_risk_score,
         outdated,
         update_type,
-        analysis_status
+        latest_version,
+        pypi_status,
+        osv_status
     )
 
     recommended_fixed_version = None
@@ -455,6 +483,7 @@ def analyze_single_dependency(dependency):
 
     return {
         "package_name": package_name,
+        "score_model": "split-v1",
         "current_version": current_version,
         "latest_version": latest_version or "Unavailable",
         "is_outdated": outdated,
@@ -462,8 +491,13 @@ def analyze_single_dependency(dependency):
         "vulnerability_count": len(vulnerabilities),
         "vulnerabilities": vulnerability_details,
         "recommended_fixed_version": recommended_fixed_version,
-        "risk_score": risk_score,
-        "risk_level": risk_level,
+        "update_risk_score": update_risk_score,
+        "update_risk_level": update_risk_level,
+        "security_risk_score": security_risk_score,
+        "security_risk_level": security_risk_level,
+        # Keep the existing API and database names as update-risk aliases.
+        "risk_score": update_risk_score,
+        "risk_level": update_risk_level,
         "analysis_status": analysis_status,
         "pypi_status": pypi_status,
         "osv_status": osv_status,
@@ -475,12 +509,17 @@ def failed_dependency(dependency):
     """Preserve a dependency if an unexpected analysis error occurs."""
     return {
         "package_name": dependency.get("package_name", "Unknown"),
+        "score_model": "split-v1",
         "current_version": dependency.get("current_version", "Not specified"),
         "latest_version": "Unavailable",
         "is_outdated": None,
         "update_type": "unknown",
         "vulnerability_count": 0,
         "vulnerabilities": [],
+        "update_risk_score": None,
+        "update_risk_level": "Unknown",
+        "security_risk_score": None,
+        "security_risk_level": "Unknown",
         "risk_score": None,
         "risk_level": "Unknown",
         "analysis_status": "unverified",
@@ -526,36 +565,37 @@ def analyze_dependencies(dependencies):
         1 for item in results
         if item["analysis_status"] == "verified"
     )
-    unverified = total - verified
-
-    known_scores = [
-        item["risk_score"]
-        for item in results
-        if item["risk_score"] is not None
-    ]
-
-    overall_score = (
-        round(sum(known_scores) / len(known_scores), 2)
-        if known_scores else None
+    partially_verified = sum(
+        1 for item in results
+        if item["analysis_status"] == "partial"
+    )
+    unverified = sum(
+        1 for item in results
+        if item["analysis_status"] == "unverified"
     )
 
-    if overall_score is None:
-        overall_level = "Unknown"
-    elif overall_score >= 75:
-        overall_level = "Critical"
-    elif overall_score >= 50:
-        overall_level = "High"
-    elif overall_score >= 25:
-        overall_level = "Medium"
-    else:
-        overall_level = "Low"
+    def mean_score(key):
+        known = [item[key] for item in results if item.get(key) is not None]
+        return round(sum(known) / len(known), 2) if known else None
+
+    overall_update_score = mean_score("update_risk_score")
+    overall_security_score = mean_score("security_risk_score")
+    overall_update_level = score_level(overall_update_score)
+    overall_security_level = score_level(overall_security_score)
 
     return {
         "total_dependencies": total,
-        "overall_risk_score": overall_score,
-        "overall_risk_level": overall_level,
+        "score_model": "split-v1",
         "verified_dependencies": verified,
+        "partially_verified_dependencies": partially_verified,
         "unverified_dependencies": unverified,
+        "overall_update_risk_score": overall_update_score,
+        "overall_update_risk_level": overall_update_level,
+        "overall_security_risk_score": overall_security_score,
+        "overall_security_risk_level": overall_security_level,
+        # Preserve previous clients while making the meaning explicit.
+        "overall_risk_score": overall_update_score,
+        "overall_risk_level": overall_update_level,
         "vulnerable_dependencies": sum(
             1 for item in results
             if item["vulnerability_count"] > 0

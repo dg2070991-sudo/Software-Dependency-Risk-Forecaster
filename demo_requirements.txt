@@ -1,0 +1,9 @@
+# DepRisk demonstration data only.
+# These pins intentionally include older packages so the faculty demo can show
+# update change risk, OSV vulnerability findings, and upgrade recommendations.
+requests==2.19.0
+flask==3.0.0
+urllib3==1.26.5
+certifi==2022.12.7
+idna==3.4
+charset-normalizer==3.3.2

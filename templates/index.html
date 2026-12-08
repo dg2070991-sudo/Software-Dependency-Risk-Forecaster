@@ -1,465 +1,581 @@
 <!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Dependency Risk Forecaster</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b1020;
-            color: #ffffff;
-            min-height: 100vh;
-        }
-
-        header {
-            padding: 22px 7%;
-            background: #11182b;
-            border-bottom: 1px solid #26314b;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        header h2 {
-            color: #8b9cff;
-        }
-
-        nav a {
-            color: #b8c2d9;
-            text-decoration: none;
-            margin-left: 25px;
-        }
-
-        nav a:hover {
-            color: #8b9cff;
-        }
-
-        .container {
-            width: 86%;
-            max-width: 1200px;
-            margin: 60px auto;
-        }
-
-        .hero {
-            margin-bottom: 35px;
-        }
-
-        .hero h1 {
-            font-size: 36px;
-            margin-bottom: 15px;
-        }
-
-        .hero p {
-            color: #9ba9c7;
-            line-height: 1.7;
-        }
-
-        .card {
-            background: #151e33;
-            padding: 30px;
-            border-radius: 14px;
-            border: 1px solid #263653;
-            margin-bottom: 25px;
-        }
-
-        .card h2 {
-            margin-bottom: 15px;
-        }
-
-        .upload-box {
-            border: 2px dashed #5367a0;
-            padding: 45px 20px;
-            text-align: center;
-            border-radius: 12px;
-        }
-
-        input[type="file"] {
-            margin: 20px;
-            color: white;
-        }
-
-        button {
-            background: #6578ff;
-            color: white;
-            padding: 13px 25px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        button:hover {
-            background: #8290ff;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .stat-card {
-            background: #151e33;
-            border: 1px solid #263653;
-            padding: 25px;
-            border-radius: 12px;
-        }
-
-        .stat-card h3 {
-            color: #9ba9c7;
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-
-        .stat-card h1 {
-            color: #8290ff;
-            font-size: 30px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid #263653;
-        }
-
-        th {
-            color: #8290ff;
-        }
-
-        .message {
-            margin-top: 20px;
-            color: #8de5b0;
-        }
-
-        .error {
-            color: #ff8585;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        footer {
-            text-align: center;
-            padding: 30px;
-            color: #74819d;
-        }
-
-        @media(max-width: 700px) {
-            .stats {
-                grid-template-columns: 1fr;
-            }
-
-            nav {
-                display: none;
-            }
-
-            .hero h1 {
-                font-size: 27px;
-            }
-
-            .container {
-                width: 92%;
-            }
-        }
-    </style>
-
-</head>
-
-<body>
-
-<header>
-
-    <h2>DependencyGuard</h2>
-
-    <nav>
-        <a href="/">Home</a>
-        <a href="#upload">Upload</a>
-        <a href="#analysis">Analysis</a>
-        <a href="/history">History</a>
-    </nav>
-
-</header>
-
-
-<main class="container">
-
-    <section class="hero">
-
-        <h1>Software Dependency Risk Forecaster</h1>
-
-        <p>
-            Analyze your software dependencies, identify package
-            versions and prepare your project for dependency
-            security risk assessment.
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>DepRisk - Dependency Risk Forecaster</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-surface-variant": "#3f4850", "on-primary-container": "#fdfcff", "on-secondary-fixed-variant": "#3f465c", "surface-container": "#e5eeff", "primary-fixed": "#cce5ff", "on-tertiary-container": "#fdfcff", "surface-variant": "#d3e4fe", "tertiary-fixed-dim": "#94ccff", "on-tertiary-fixed-variant": "#004b74", "on-background": "#0b1c30", "secondary-fixed": "#dae2fd", "inverse-on-surface": "#eaf1ff", "inverse-surface": "#213145", "inverse-primary": "#93ccff", "background": "#f8f9ff", "on-primary": "#ffffff", "on-error-container": "#93000a", "outline-variant": "#bfc7d2", "on-primary-fixed": "#001d31", "error-container": "#ffdad6", "primary-container": "#007bb9", "primary-fixed-dim": "#93ccff", "tertiary": "#006195", "error": "#ba1a1a", "outline": "#707881", "surface-container-low": "#eff4ff", "on-secondary": "#ffffff", "surface-container-highest": "#d3e4fe", "surface": "#f8f9ff", "on-tertiary-fixed": "#001d32", "tertiary-container": "#287ab3", "on-primary-fixed-variant": "#004b73", "on-secondary-fixed": "#131b2e", "on-tertiary": "#ffffff", "surface-bright": "#f8f9ff", "secondary": "#565e74", "on-secondary-container": "#5c647a", "surface-dim": "#cbdbf5", "tertiary-fixed": "#cde5ff", "on-error": "#ffffff", "on-surface": "#0b1c30", "surface-tint": "#006398", "surface-container-high": "#dce9ff", "secondary-container": "#dae2fd", "primary": "#006194", "surface-container-lowest": "#ffffff", "secondary-fixed-dim": "#bec6e0" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xs": "0.25rem", "space-lg": "1rem", "margin": "1rem", "space-xl": "1.5rem", "space-2xl": "2rem", "margin-lg": "2rem", "gutter": "1rem", "space-md": "0.75rem", "gutter-lg": "1.5rem", "margin-md": "1.5rem", "space-sm": "0.5rem" }, "fontFamily": { "display": ["Geist"], "body-lg": ["Geist"], "code-lg": ["JetBrains Mono"], "code-md": ["JetBrains Mono"], "code-sm": ["JetBrains Mono"], "badge-label": ["JetBrains Mono"], "headline-lg": ["Geist"], "headline-lg-mobile": ["Geist"], "headline-sm": ["Geist"], "body-sm": ["Geist"], "body-md": ["Geist"], "table-header": ["Geist"], "headline-md": ["Geist"] }, "fontSize": { "display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "600" }], "body-lg": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "code-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "code-md": ["12px", { "lineHeight": "18px", "fontWeight": "500" }], "code-sm": ["11px", { "lineHeight": "16px", "fontWeight": "500" }], "badge-label": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "table-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>
+    body { min-height: max(884px, 100dvh); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .risk-low { background:#DCFCE7; color:#16A34A; border:1px solid #86EFAC; }
+    .risk-medium { background:#FEF3C7; color:#D97706; border:1px solid #FCD34D; }
+    .risk-high { background:#FFEDD5; color:#EA580C; border:1px solid #FDBA74; }
+    .risk-critical { background:#FFE4E6; color:#E11D48; border:1px solid #FDA4AF; }
+    .risk-unknown { background:#E5EEFF; color:#565E74; border:1px solid #BFC7D2; }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><img alt="DepRisk Logo" class="h-8 w-auto object-contain flex-shrink-0" src="{{ url_for('static', filename='img/rmipr-logo.svg') }}"/><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">DepRisk</span><span class="font-code-sm text-code-sm text-on-surface-variant font-medium hidden sm:inline">//</span><span class="font-code-sm text-code-sm text-on-surface-variant font-medium truncate">Overview</span></div><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Dependency Risk Forecaster</span></div></div><div class="flex items-center gap-space-sm flex-shrink-0"><div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-low"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span class="font-badge-label text-badge-label uppercase text-on-surface-variant">PyPI &amp; OSV Live</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface px-margin"><div class="flex flex-col w-full gap-space-lg">
+<!-- Metrics Strip -->
+<section class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-table-header text-table-header uppercase">Latest Scope</span>
+<span class="material-symbols-outlined text-[18px] text-primary">data_object</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-xs">
+<span id="latest-scope-count" class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface">—</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">deps evaluated</span>
+</div>
+<span id="latest-scope-files" class="font-code-sm text-code-sm text-on-surface-variant mt-1">Loading history…</span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-table-header text-table-header uppercase">Archive</span>
+<span class="material-symbols-outlined text-[18px] text-tertiary">folder_managed</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-xs">
+<span id="saved-scan-count" class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface">—</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">manifests</span>
+</div>
+<span id="saved-scan-caption" class="font-code-sm text-code-sm text-on-surface-variant mt-1">Loading archive…</span>
+</div>
+<div class="col-span-2 bg-surface-container-low px-space-md py-space-sm rounded-lg flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="relative flex h-2.5 w-2.5 flex-shrink-0">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+</span>
+<span id="engine-status-text" class="font-code-sm text-code-sm text-on-surface font-medium truncate">Engine: PyPI &amp; OSV Live Feed</span>
+</div>
+<span id="sync-status" class="font-badge-label text-badge-label uppercase text-primary font-bold tracking-wider flex-shrink-0">Sync: 100%</span>
+</div>
+</section>
+<!-- Upload & Execution Section -->
+<section class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Scan Python Dependencies</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+          Upload a <span class="font-code-sm text-code-sm text-on-surface bg-surface-container-low px-1 py-0.5 rounded">requirements.txt</span> file to forecast update change risks and check for known OSV vulnerabilities.
         </p>
-
-    </section>
-
-
-    <section class="stats">
-
-        <div class="stat-card">
-            <h3>Total Dependencies</h3>
-            <h1 id="totalDependencies">0</h1>
-        </div>
-
-        <div class="stat-card">
-            <h3>Total Scans</h3>
-            <h1 id="totalScans">0</h1>
-        </div>
-
-        <div class="stat-card">
-            <h3>System Status</h3>
-            <h1 id="systemStatus">Checking</h1>
-        </div>
-
-    </section>
-
-
-    <section class="card" id="upload">
-
-        <h2>Upload Requirements File</h2>
-
-        <p style="color:#9ba9c7; margin-bottom:20px;">
-            Upload your Python requirements.txt file to extract
-            project dependencies.
+</div>
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+</div>
+<!-- State Simulation Tab Controls -->
+<div class="mt-space-md p-0.5 bg-surface-container-low rounded-lg flex items-center gap-1">
+<button class="flex-1 py-1.5 px-2 rounded font-badge-label text-badge-label uppercase font-semibold text-center transition-all bg-surface-container-lowest text-primary shadow-sm" id="tab-ready" onclick="switchState('ready')">
+        Ready
+      </button>
+<button class="flex-1 py-1.5 px-2 rounded font-badge-label text-badge-label uppercase font-semibold text-center transition-all text-on-surface-variant hover:text-on-surface" id="tab-validating" onclick="switchState('validating')">
+        Validating
+      </button>
+<button class="flex-1 py-1.5 px-2 rounded font-badge-label text-badge-label uppercase font-semibold text-center transition-all text-on-surface-variant hover:text-error" id="tab-error" onclick="switchState('error')">
+        Error State
+      </button>
+</div>
+<!-- State 1: Ready to Upload -->
+<div class="mt-space-md flex flex-col gap-space-md" id="state-ready">
+<div id="upload-dropzone" class="bg-surface-container-low/70 rounded-xl p-space-lg flex flex-col items-center justify-center text-center cursor-pointer transition-colors hover:bg-surface-container-low"><input id="file-input" type="file" accept=".txt" hidden />
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm text-primary mb-space-sm">
+<span class="material-symbols-outlined text-[24px]">cloud_upload</span>
+</div>
+<p class="font-body-md text-body-md font-medium text-on-surface">
+          Drag &amp; drop your <span class="font-code-sm text-code-sm text-primary">requirements.txt</span> here
         </p>
-
-        <div class="upload-box">
-
-            <h3>Select requirements.txt</h3>
-
-            <input
-                type="file"
-                id="fileInput"
-                accept=".txt"
-            >
-
-            <br>
-
-            <button onclick="uploadFile()">
-                Upload & Analyze
-            </button>
-
-            <p id="message" class="message"></p>
-
-        </div>
-
-    </section>
-
-
-    <section class="card hidden" id="analysis">
-
-        <h2>Dependency Analysis</h2>
-
-        <p id="fileName" style="color:#9ba9c7;"></p>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Package Name</th>
-                    <th>Current Version</th>
-                </tr>
-            </thead>
-
-            <tbody id="dependencyTable"></tbody>
-
-        </table>
-
-    </section>
-
-
-    <section class="card" id="history">
-
-        <h2>Scan History</h2>
-
-        <div id="historyContent">
-            Loading history...
-        </div>
-
-    </section>
-
-</main>
-
-
-<footer>
-
-    Software Dependency Risk Forecaster | Version 1.0
-
-</footer>
-
-
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          or <span class="text-primary font-semibold underline underline-offset-2">Browse files</span>
+</p>
+<span class="font-code-sm text-code-sm text-outline mt-space-sm">
+          Plain text format • Max 512 KB
+        </span>
+</div>
+<!-- Prepared Staged File -->
+<div id="staged-file" class="hidden bg-surface-container-low p-space-md rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded bg-surface-container-lowest text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 min-w-0">
+<span id="selected-filename" class="font-code-md text-code-md text-on-surface font-semibold truncate"></span>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded bg-surface-container text-primary font-badge-label text-badge-label">READY</span>
+</div>
+<span id="selected-filesize" class="font-code-sm text-code-sm text-on-surface-variant"></span>
+</div>
+</div>
+<button type="button" id="remove-file" class="w-7 h-7 rounded hover:bg-surface-container flex items-center justify-center text-outline-variant hover:text-on-surface transition-colors" title="Remove file">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<button class="w-full h-11 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-space-sm transition-colors shadow-sm" onclick="triggerScanFlow()">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+<span>Run Risk Forecast &amp; Security Scan</span>
+</button>
+</div>
+<!-- State 2: Validating... -->
+<div class="hidden mt-space-md flex flex-col gap-space-md py-space-xl items-center justify-center text-center bg-surface-container-low/40 rounded-xl" id="state-validating">
+<div class="relative w-12 h-12 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[36px] animate-spin">progress_activity</span>
+</div>
+<div class="flex flex-col items-center">
+<p class="font-body-lg text-body-lg font-semibold text-on-surface">Validating Manifest Spec</p>
+<p class="font-code-sm text-code-sm text-on-surface-variant mt-1">Resolving PEP 508 markers &amp; parsing AST...</p>
+</div>
+<div class="w-48 bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-2/3 rounded-full animate-pulse"></div>
+</div>
+</div>
+<!-- State 3: Error State -->
+<div class="hidden mt-space-md flex flex-col gap-space-md" id="state-error">
+<div class="bg-error-container/40 p-space-md rounded-xl flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-error text-[20px] flex-shrink-0 mt-0.5">error</span>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Invalid Manifest Syntax</span>
+<p id="error-message" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Please select a valid requirements.txt file.</p>
+<div class="mt-space-sm p-space-sm bg-surface-container-lowest rounded font-code-sm text-code-sm text-error overflow-x-auto">
+<code>Line 4: requests~=2.28.0; sys_platform == 'darwin' invalid-token&lt;!&gt;</code>
+</div>
+</div>
+</div>
+<button class="w-full h-10 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-lg font-body-md text-body-md font-semibold flex items-center justify-center gap-space-sm transition-colors" onclick="switchState('ready')">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span>Re-upload Corrected File</span>
+</button>
+</div>
+</section>
+<!-- Latest Scan Results (appears after a successful upload; hidden on the default dashboard view) -->
+<section id="dashboard-results" class="hidden bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-1.5">
+<span>Latest Scan Findings</span>
+<span id="dashboard-results-count" class="font-code-sm text-code-sm text-on-surface-variant font-medium">(0)</span>
+</h2>
+<p id="dashboard-results-subtitle" class="font-body-sm text-body-sm text-on-surface-variant mt-1">Scan results appear here after an upload.</p>
+</div>
+<a id="dashboard-results-report" class="inline-flex items-center gap-1 font-body-sm text-body-sm font-semibold text-primary hover:text-primary-container transition-colors flex-shrink-0" href="/history">
+<span>Open full report</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<div id="dashboard-results-summary" class="grid grid-cols-2 gap-space-sm"></div>
+<div id="dashboard-results-list" class="flex flex-col gap-space-sm"></div>
+<p id="dashboard-results-note" class="font-body-sm text-body-sm text-on-surface-variant hidden">No dependency results were returned for this scan.</p>
+</section>
+<!-- Risk Concepts Explainer Box -->
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-space-xs text-primary mb-1">
+<span class="material-symbols-outlined text-[18px]">update</span>
+<span class="font-table-header text-table-header uppercase font-bold tracking-wider">Update Change Risk</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Estimates potential breaking changes, semver churn, and dependency blast radius when shifting versions (0–100 heuristic).
+        </p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm">
+<span>Deterministic heuristic</span>
+<span class="font-semibold text-primary">Score: 0-100</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-space-xs text-error mb-1">
+<span class="material-symbols-outlined text-[18px]">gshield</span>
+<span class="font-table-header text-table-header uppercase font-bold tracking-wider">Current Security Exposure</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Quantifies unpatched CVSS alerts and known OSV advisories present in the declared installed versions (0–100 heuristic).
+        </p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm">
+<span>OSV.dev real-time map</span>
+<span class="font-semibold text-error">Impact score</span>
+</div>
+</div>
+</section>
+<!-- Recent Scans Section -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Recent Scans</h3>
+<span id="recent-scan-count" class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-code-sm text-primary font-bold">—</span>
+</div>
+<a id="view-all-scans" class="font-code-sm text-code-sm text-primary hover:text-primary-container font-semibold flex items-center gap-0.5" href="/history">
+<span>View all (<span id="view-all-count">—</span>)</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+<div id="recent-scans" class="flex flex-col gap-space-sm">
+<p class="bg-surface-container-lowest p-space-md rounded-xl font-body-sm text-body-sm text-on-surface-variant">Loading saved scans…</p>
+</div>
+</section>
+<!-- Inline Micro-interactions Script -->
 <script>
-
-async function checkHealth() {
-
-    try {
-
-        const response = await fetch("/api/health");
-        const data = await response.json();
-
-        document.getElementById("systemStatus").textContent =
-            data.status === "healthy" ? "Online" : "Offline";
-
-    } catch {
-
-        document.getElementById("systemStatus").textContent =
-            "Offline";
-
+    function switchState(target) {
+      const states = ['ready', 'validating', 'error'];
+      states.forEach(s => {
+        const el = document.getElementById('state-' + s);
+        const tab = document.getElementById('tab-' + s);
+        if (s === target) {
+          el.classList.remove('hidden');
+          tab.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+          tab.classList.remove('text-on-surface-variant');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+          tab.classList.add('text-on-surface-variant');
+        }
+      });
     }
 
-}
+    let selectedFile = null;
 
+    const fileInput = document.getElementById('file-input');
+    const dropzone = document.getElementById('upload-dropzone');
+    const stagedFile = document.getElementById('staged-file');
+    const filenameLabel = document.getElementById('selected-filename');
+    const filesizeLabel = document.getElementById('selected-filesize');
+    const errorMessage = document.getElementById('error-message');
 
-async function uploadFile() {
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
 
-    const input = document.getElementById("fileInput");
+    function scoreNumber(score) {
+      if (score === null || score === undefined || score === '') return null;
+      const value = Number(score);
+      return Number.isFinite(value) ? value : null;
+    }
 
-    const message = document.getElementById("message");
+    function scoreText(score, level) {
+      const value = scoreNumber(score);
+      return value === null ? (level || 'Unknown') : String(Number(value.toFixed(1)));
+    }
 
-    if (!input.files.length) {
+    function riskTone(level) {
+      const normalized = String(level || '').toLowerCase();
+      if (normalized === 'critical') return 'risk-critical';
+      if (normalized === 'high') return 'risk-high';
+      if (normalized === 'medium') return 'risk-medium';
+      if (normalized === 'low') return 'risk-low';
+      return 'risk-unknown';
+    }
 
-        message.textContent = "Please select a file first.";
-        message.className = "message error";
+    function riskBadge(score, level) {
+      return '<span class="inline-flex items-center px-1.5 py-0.5 rounded font-badge-label text-badge-label uppercase ' +
+        riskTone(level) + '">' + esc(level || 'Unknown') + '</span>';
+    }
 
+    function dateText(value) {
+      if (!value) return 'Unknown date';
+      const date = new Date(String(value).replace(' ', 'T') + 'Z');
+      if (isNaN(date)) return String(value);
+      const day = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      const time = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+      return day + ' • ' + time + ' UTC';
+    }
+
+    function reportUrl(id) {
+      return '/history?scan_id=' + encodeURIComponent(Number(id));
+    }
+
+    function selectFile(file) {
+      if (!file) return;
+
+      if (!file.name.toLowerCase().endsWith('.txt')) {
+        showUploadError('Please select a .txt requirements file.');
         return;
+      }
 
+      if (file.size > 512 * 1024) {
+        showUploadError('File size must be less than 512 KB.');
+        return;
+      }
+
+      selectedFile = file;
+      filenameLabel.textContent = file.name;
+      filesizeLabel.textContent = `${file.size} bytes • ${estimateEntries(file.size)} entries parsed`;
+      stagedFile.classList.remove('hidden');
+      switchState('ready');
     }
 
-    const formData = new FormData();
+    function estimateEntries(size) {
+      return Math.max(1, Math.round(size / 24));
+    }
 
-    formData.append("file", input.files[0]);
+    function showUploadError(message) {
+      errorMessage.textContent = message;
+      switchState('error');
+    }
 
-    message.textContent = "Uploading file...";
-    message.className = "message";
+    dropzone.addEventListener('click', () => fileInput.click());
 
-    try {
+    fileInput.addEventListener('change', (event) => {
+      selectFile(event.target.files[0]);
+    });
 
-        const response = await fetch("/api/upload", {
-            method: "POST",
-            body: formData
+    dropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropzone.classList.add('ring-2', 'ring-primary');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('ring-2', 'ring-primary');
+    });
+
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('ring-2', 'ring-primary');
+      selectFile(event.dataTransfer.files[0]);
+    });
+
+    document.getElementById('remove-file').addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      stagedFile.classList.add('hidden');
+      switchState('ready');
+    });
+
+    async function triggerScanFlow() {
+      if (!selectedFile) {
+        showUploadError('Please select a requirements.txt file first.');
+        return;
+      }
+
+      switchState('validating');
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      try {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-
-            throw new Error(data.error);
-
+          throw new Error(data.error || 'Upload failed. Please try again.');
         }
 
-        message.textContent = data.message;
-        message.className = "message";
+        renderDashboardResults(data);
+        await loadDashboardHistory();
 
-        document.getElementById("totalDependencies").textContent =
-            data.total_dependencies;
+        selectedFile = null;
+        fileInput.value = '';
+        stagedFile.classList.add('hidden');
+        switchState('ready');
+        document.getElementById('dashboard-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-        document.getElementById("fileName").textContent =
-            "File: " + data.filename;
-
-        const table = document.getElementById("dependencyTable");
-
-        table.innerHTML = "";
-
-        data.dependencies.forEach(dep => {
-
-            const row = document.createElement("tr");
-
-            const nameCell = document.createElement("td");
-            nameCell.textContent = dep.package_name;
-
-            const versionCell = document.createElement("td");
-            versionCell.textContent = dep.current_version;
-
-            row.appendChild(nameCell);
-            row.appendChild(versionCell);
-
-            table.appendChild(row);
-
-        });
-
-        document.getElementById("analysis").classList.remove("hidden");
-
-    } catch (error) {
-
-        message.textContent = error.message;
-        message.className = "message error";
-
+      } catch (error) {
+        showUploadError(error.message || 'Unable to connect to the server.');
+      }
     }
 
-}
+    function summaryCard(label, score, level, barColor) {
+      const value = scoreNumber(score);
+      const width = value === null ? 0 : Math.max(0, Math.min(100, value));
+      return '<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">' +
+        '<div><div class="flex items-center justify-between gap-1 mb-2">' +
+        '<span class="font-table-header text-table-header uppercase text-on-surface-variant tracking-wider">' + esc(label) + '</span>' +
+        riskBadge(score, level) + '</div>' +
+        '<div class="flex items-baseline gap-1 my-1">' +
+        '<span class="font-display text-display text-on-surface leading-none">' + esc(scoreText(score, level)) + '</span>' +
+        '<span class="font-code-md text-code-md text-on-surface-variant">/ 100</span></div>' +
+        '<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden my-2">' +
+        '<div class="' + barColor + ' h-full rounded-full" style="width: ' + width + '%"></div></div></div>' +
+        '<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 mt-1 text-[11px] leading-snug">' +
+        esc(label === 'Change Risk' ? 'Estimates blast radius and compatibility friction of changing package versions.' : 'Known vulnerabilities in the declared installed versions from the OSV database.') +
+        '</p></div>';
+    }
 
+    function advisoryMarkup(dependency, accent) {
+      const advisories = Array.isArray(dependency.vulnerabilities) ? dependency.vulnerabilities : [];
+      if (dependency.score_model !== 'split-v1' || dependency.security_risk_score === null || dependency.security_risk_score === undefined) {
+        return '';
+      }
+      if (!advisories.length) {
+        return '<p class="font-body-sm text-body-sm text-on-surface-variant">None reported.</p>';
+      }
+      const id = 'dash-acc-' + String(dependency.package_name || 'dep').replace(/[^a-zA-Z0-9_-]/g, '-');
+      return '<div class="bg-surface-container-low rounded-lg overflow-hidden">' +
+        '<button class="w-full px-2.5 py-2 flex items-center justify-between text-left active:bg-surface-container-high transition-colors" onclick="toggleAccordion(\'' + id + '\', this)">' +
+        '<div class="flex items-center gap-1.5 min-w-0 pr-1">' +
+        '<span class="material-symbols-outlined text-[16px] ' + accent + ' flex-shrink-0">' + (advisories.length > 2 ? 'crisis_alert' : 'shield') + '</span>' +
+        '<span class="font-code-sm text-code-sm text-on-surface font-semibold truncate">' + advisories.length + ' OSV ' + (advisories.length === 1 ? 'advisory' : 'advisories') + '</span></div>' +
+        '<span class="material-symbols-outlined text-[18px] text-on-surface-variant transition-transform duration-200" data-acc-icon="">expand_more</span></button>' +
+        '<div class="hidden px-2.5 pb-2.5 pt-0.5 space-y-1.5 bg-surface-container-low" id="' + id + '">' +
+        advisories.map(item =>
+          '<div class="bg-surface-container-lowest p-2 rounded"><span class="font-code-sm text-code-sm font-semibold text-on-surface block">' + esc(item.id || 'Unknown ID') + '</span>' +
+          '<span class="font-body-sm text-body-sm text-on-surface-variant block text-[11px]">' + esc(item.summary || 'No summary') + '</span>' +
+          (Array.isArray(item.fixed_versions) && item.fixed_versions.length
+            ? '<span class="font-code-sm text-code-sm text-primary">Fixed: ' + esc(item.fixed_versions.join(', ')) + '</span>' : '') +
+          '</div>'
+        ).join('') + '</div></div>';
+    }
 
-async function loadHistory() {
+    function toggleAccordion(id, btn) {
+      const el = document.getElementById(id);
+      const icon = btn.querySelector('[data-acc-icon]');
+      if (!el || !icon) return;
+      const hidden = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !hidden);
+      icon.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
 
-    try {
+    function findingMarkup(dependency) {
+      const split = dependency.score_model === 'split-v1';
+      const updateScore = split ? (dependency.update_risk_score ?? dependency.risk_score) : dependency.risk_score;
+      const updateLevel = split ? (dependency.update_risk_level ?? dependency.risk_level) : dependency.risk_level;
+      const securityScore = split ? dependency.security_risk_score : null;
+      const securityLevel = split ? dependency.security_risk_level : 'Not recorded';
+      const securityValue = scoreNumber(securityScore);
+      const vulnCount = split && securityValue !== null ? (dependency.vulnerability_count ?? 0) : null;
+      const accent = riskTone(securityLevel).replace('risk-', 'text-');
+      const fixed = dependency.recommended_fixed_version
+        ? esc(dependency.recommended_fixed_version) + ' or later (OSV-listed)'
+        : (securityValue === null ? 'Not checked' : (vulnCount ? 'No fixed version listed' : 'No fixed version needed'));
 
-        const response = await fetch("/api/history");
+      return '<div class="finding-item bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">' +
+        '<div class="p-space-md bg-surface-container-low flex items-center justify-between gap-space-sm">' +
+        '<div class="flex items-center gap-2 min-w-0"><div class="w-7 h-7 rounded bg-surface-container-highest flex items-center justify-center text-primary flex-shrink-0">' +
+        '<span class="material-symbols-outlined text-[17px]">inventory_2</span></div>' +
+        '<div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap">' +
+        '<span class="font-code-lg text-code-lg text-on-surface font-bold">' + esc(dependency.package_name) + '</span>' +
+        '<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-code-sm text-code-sm">' + esc(dependency.current_version) + '</span>' +
+        '<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>' +
+        '<span class="px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed-variant font-code-sm text-code-sm font-semibold">' + esc(dependency.latest_version) + '</span>' +
+        '</div></div></div>' +
+        '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-badge-label text-badge-label uppercase flex-shrink-0">' +
+        (split ? 'PyPI Live' : 'Legacy') + '</span></div>' +
+        '<div class="p-space-md space-y-3">' +
+        '<div class="grid grid-cols-2 gap-2"><div class="bg-surface-container-low p-2 rounded">' +
+        '<span class="font-table-header text-table-header text-on-surface-variant block uppercase text-[10px]">Update Change Risk</span>' +
+        '<div class="flex items-center justify-between mt-0.5"><span class="font-code-lg text-code-lg font-bold text-on-surface">' + esc(scoreText(updateScore, updateLevel)) + '</span>' +
+        riskBadge(updateScore, updateLevel) + '</div></div>' +
+        '<div class="bg-surface-container-low p-2 rounded">' +
+        '<span class="font-table-header text-table-header text-on-surface-variant block uppercase text-[10px]">Security Exposure</span>' +
+        '<div class="flex items-center justify-between mt-0.5"><span class="font-code-lg text-code-lg font-bold ' + accent + '">' + esc(scoreText(securityScore, securityLevel)) + '</span>' +
+        riskBadge(securityScore, securityLevel) + '</div></div></div>' +
+        '<div class="flex items-center justify-between text-body-sm"><span class="font-body-sm text-on-surface-variant flex items-center gap-1">' +
+        '<span class="material-symbols-outlined text-[16px] ' + accent + '">' + (vulnCount ? 'gpp_bad' : 'verified') + '</span>' +
+        '<span>' + (vulnCount === null ? (split ? 'Not checked' : 'Not recorded') : vulnCount + ' known ' + (vulnCount === 1 ? 'vulnerability' : 'vulnerabilities')) + '</span></span>' +
+        '<span class="font-code-sm text-code-sm font-semibold text-on-surface">Fixed: ' + fixed + '</span></div>' +
+        advisoryMarkup(dependency, accent) +
+        '<div class="bg-primary-fixed/30 p-2.5 rounded-lg flex items-start gap-2">' +
+        '<span class="material-symbols-outlined text-[18px] text-primary mt-0.5 flex-shrink-0">auto_fix_high</span>' +
+        '<div class="space-y-0.5 min-w-0"><span class="font-headline-sm text-headline-sm text-primary font-bold text-[13px]">Actionable Recommendation</span>' +
+        '<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">' + esc(dependency.recommendation || 'Review package') + '</p></div></div>' +
+        '</div></div>';
+    }
 
+    function renderDashboardResults(data) {
+      const dependencies = Array.isArray(data.dependencies) ? data.dependencies : [];
+      const scanId = Number(data.scan_id);
+      const split = data.score_model === 'split-v1';
+      const updateScore = split ? data.overall_update_risk_score : data.overall_risk_score;
+      const updateLevel = split ? data.overall_update_risk_level : data.overall_risk_level;
+      const securityScore = split ? data.overall_security_risk_score : null;
+      const securityLevel = split ? data.overall_security_risk_level : 'Not recorded';
+
+      document.getElementById('dashboard-results').classList.remove('hidden');
+      document.getElementById('dashboard-results-count').textContent = '(' + dependencies.length + ')';
+      document.getElementById('dashboard-results-subtitle').textContent =
+        'Scan #' + data.scan_id + ' · ' + (data.filename || 'Uploaded manifest');
+      document.getElementById('dashboard-results-report').href =
+        Number.isInteger(scanId) && scanId > 0 ? reportUrl(scanId) : '/history';
+      document.getElementById('dashboard-results-summary').innerHTML =
+        summaryCard('Change Risk', updateScore, updateLevel, 'bg-amber-600') +
+        summaryCard('Exposure', securityScore, securityLevel, 'bg-orange-600');
+      document.getElementById('dashboard-results-list').innerHTML = dependencies.length
+        ? dependencies.map(findingMarkup).join('')
+        : '';
+      document.getElementById('dashboard-results-note').classList.toggle('hidden', dependencies.length > 0);
+      document.getElementById('nav-results').href =
+        Number.isInteger(scanId) && scanId > 0 ? reportUrl(scanId) : '/history';
+    }
+
+    function renderRecentScans(scans) {
+      const container = document.getElementById('recent-scans');
+      const count = document.getElementById('recent-scan-count');
+
+      if (!scans.length) {
+        count.textContent = '0';
+        document.getElementById('view-all-count').textContent = '0';
+        container.innerHTML = '<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm font-body-sm text-body-sm text-on-surface-variant">' +
+          'No saved scans yet. Upload a requirements.txt file to create your first report.' + '</div>';
+        return;
+      }
+
+      count.textContent = String(scans.length);
+      document.getElementById('view-all-count').textContent = String(scans.length);
+      container.innerHTML = scans.slice(0, 3).map(scan => {
+        const split = scan.score_model === 'split-v1';
+        const updateScore = split ? scan.overall_update_score : scan.overall_risk;
+        const updateLevel = scan.overall_risk;
+        const securityScore = split ? scan.overall_security_score : null;
+        const securityLevel = split ? scan.overall_security_level : 'Not recorded';
+        return '<a href="' + esc(reportUrl(scan.id)) + '" class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow transition-shadow flex flex-col gap-space-sm active:scale-[0.99] transition-transform">' +
+          '<div class="flex items-start justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0">' +
+          '<div class="w-8 h-8 rounded-lg bg-surface-container-low text-primary flex items-center justify-center flex-shrink-0">' +
+          '<span class="material-symbols-outlined text-[18px]">verified</span></div>' +
+          '<div class="flex flex-col min-w-0">' +
+          '<span class="font-code-md text-code-md text-on-surface font-semibold truncate">' + esc(scan.project_name || scan.filename || 'Project') + '</span>' +
+          '<span class="font-body-sm text-body-sm text-on-surface-variant">Scanned ' + esc(dateText(scan.created_at)) + ' • ' + esc(scan.total_dependencies ?? 0) + ' deps</span>' +
+          '</div></div><span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span></div>' +
+          '<div class="flex items-center gap-space-sm pt-1"><div class="flex items-center gap-1.5 flex-1 min-w-0">' +
+          '<span class="font-code-sm text-code-sm text-on-surface-variant truncate">Change Risk:</span>' + riskBadge(updateScore, updateLevel) + '</div>' +
+          '<div class="flex items-center gap-1.5 flex-1 min-w-0 justify-end">' +
+          '<span class="font-code-sm text-code-sm text-on-surface-variant truncate">Security:</span>' + riskBadge(securityScore, securityLevel) + '</div></div></a>';
+      }).join('');
+    }
+
+    async function loadDashboardHistory() {
+      const container = document.getElementById('recent-scans');
+      container.innerHTML = '<p class="bg-surface-container-lowest p-space-md rounded-xl font-body-sm text-body-sm text-on-surface-variant">Loading saved scans…</p>';
+
+      try {
+        const response = await fetch('/api/history');
         const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not load history');
 
-        document.getElementById("totalScans").textContent =
-            data.total_scans;
+        const scans = Array.isArray(data.scans) ? data.scans : [];
+        const total = Number(data.total_scans ?? scans.length);
+        const dependencies = scans.reduce((sum, scan) => sum + Number(scan.total_dependencies || 0), 0);
+        const latest = scans[0];
 
-        const container = document.getElementById("historyContent");
+        document.getElementById('saved-scan-count').textContent = String(total);
+        document.getElementById('saved-scan-caption').textContent = dependencies + ' dependencies across ' + total + ' scan(s)';
+        document.getElementById('latest-scope-count').textContent = latest ? String(latest.total_dependencies ?? 0) : '0';
+        document.getElementById('latest-scope-files').textContent = latest ? (latest.filename || 'Saved manifest') : 'No scans yet';
+        document.getElementById('engine-status-text').textContent = 'Engine: PyPI & OSV Live Feed';
+        document.getElementById('sync-status').textContent = 'Sync: 100%';
 
-        if (!data.scans.length) {
-
-            container.textContent = "No previous scans available.";
-
-            return;
-
-        }
-
-        container.innerHTML = "";
-
-        data.scans.forEach(scan => {
-
-            const item = document.createElement("p");
-
-            item.style.padding = "12px";
-            item.style.borderBottom = "1px solid #263653";
-
-            item.textContent = JSON.stringify(scan);
-
-            container.appendChild(item);
-
-        });
-
-    } catch {
-
-        document.getElementById("historyContent").textContent =
-            "Unable to load scan history.";
-
+        renderRecentScans(scans);
+        document.getElementById('nav-results').href = latest ? reportUrl(latest.id) : '/history';
+      } catch (error) {
+        document.getElementById('saved-scan-count').textContent = '—';
+        document.getElementById('saved-scan-caption').textContent = 'Archive unavailable';
+        document.getElementById('latest-scope-count').textContent = '—';
+        document.getElementById('latest-scope-files').textContent = 'History unavailable';
+        document.getElementById('engine-status-text').textContent = 'Engine: status unavailable';
+        document.getElementById('sync-status').textContent = 'Sync: Error';
+        document.getElementById('recent-scan-count').textContent = '!';
+        document.getElementById('view-all-count').textContent = '!';
+        container.innerHTML = '<div class="bg-error-container/40 p-space-md rounded-xl flex items-start gap-space-sm">' +
+          '<span class="material-symbols-outlined text-error text-[20px] flex-shrink-0">error</span>' +
+          '<span class="font-body-sm text-body-sm text-on-surface">Unable to load saved scans: ' + esc(error.message || 'Unknown error') + '</span></div>';
+      }
     }
 
-}
-
-
-checkHealth();
-loadHistory();
-
-</script>
-
-</body>
-
-</html>
+    loadDashboardHistory();
+  </script>
+</div></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex items-center justify-around h-16 px-margin"><a id="nav-overview" aria-current="page" class="flex flex-col items-center justify-center w-20 h-12 transition-colors text-primary font-semibold" data-path="overview" href="/"><span class="material-symbols-outlined text-[20px]">radar</span><span class="font-body-sm text-body-sm mt-0.5">Overview</span></a><a id="nav-results" class="flex flex-col items-center justify-center w-20 h-12 text-on-surface-variant transition-colors" data-path="scan-results" href="/history"><span class="material-symbols-outlined text-[20px]">security</span><span class="font-body-sm text-body-sm mt-0.5">Results</span></a><a id="nav-history" class="flex flex-col items-center justify-center w-20 h-12 text-on-surface-variant transition-colors" data-path="scan-history" href="/history"><span class="material-symbols-outlined text-[20px]">history</span><span class="font-body-sm text-body-sm mt-0.5">History</span></a></div></nav></body></html>

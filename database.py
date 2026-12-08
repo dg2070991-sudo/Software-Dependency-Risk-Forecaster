@@ -1,5 +1,6 @@
 import sqlite3
 import os
+import json
 
 DATABASE_PATH = os.path.join(
     os.path.dirname(__file__),
@@ -34,6 +35,10 @@ def init_db():
             medium_risk INTEGER DEFAULT 0,
             low_risk INTEGER DEFAULT 0,
             overall_risk REAL DEFAULT 0,
+            overall_update_score REAL,
+            overall_security_score REAL,
+            overall_security_level TEXT,
+            score_model TEXT DEFAULT 'legacy-combined',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
@@ -50,9 +55,45 @@ def init_db():
             risk_level TEXT,
             vulnerability_count INTEGER DEFAULT 0,
             recommendation TEXT,
+            security_risk_score REAL,
+            security_risk_level TEXT,
+            recommended_fixed_version TEXT,
+            vulnerabilities_json TEXT,
+            score_model TEXT DEFAULT 'legacy-combined',
             FOREIGN KEY (scan_id) REFERENCES scans(id)
         )
     """)
+
+    # Migrate existing databases without changing or deleting scan history.
+    migrations = {
+        "scans": {
+            "overall_update_score": "REAL",
+            "overall_security_score": "REAL",
+            "overall_security_level": "TEXT",
+            "score_model": "TEXT DEFAULT 'legacy-combined'"
+        },
+        "dependencies": {
+            "security_risk_score": "REAL",
+            "security_risk_level": "TEXT",
+            "recommended_fixed_version": "TEXT",
+            "vulnerabilities_json": "TEXT",
+            "score_model": "TEXT DEFAULT 'legacy-combined'"
+        }
+    }
+
+    for table_name, columns in migrations.items():
+        existing_columns = {
+            row["name"]
+            for row in cursor.execute(
+                f"PRAGMA table_info({table_name})"
+            ).fetchall()
+        }
+        for column_name, column_type in columns.items():
+            if column_name not in existing_columns:
+                cursor.execute(
+                    f"ALTER TABLE {table_name} "
+                    f"ADD COLUMN {column_name} {column_type}"
+                )
 
     connection.commit()
     connection.close()
@@ -74,9 +115,13 @@ def save_scan(scan_data, dependencies):
             high_risk,
             medium_risk,
             low_risk,
-            overall_risk
+            overall_risk,
+            overall_update_score,
+            overall_security_score,
+            overall_security_level,
+            score_model
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         scan_data["project_name"],
         scan_data["filename"],
@@ -84,7 +129,11 @@ def save_scan(scan_data, dependencies):
         scan_data["high_risk"],
         scan_data["medium_risk"],
         scan_data["low_risk"],
-        scan_data["overall_risk"]
+        scan_data["overall_risk"],
+        scan_data.get("overall_update_score"),
+        scan_data.get("overall_security_score"),
+        scan_data.get("overall_security_level"),
+        scan_data.get("score_model", "split-v1")
     ))
 
     scan_id = cursor.lastrowid
@@ -99,9 +148,14 @@ def save_scan(scan_data, dependencies):
                 risk_score,
                 risk_level,
                 vulnerability_count,
-                recommendation
+                recommendation,
+                security_risk_score,
+                security_risk_level,
+                recommended_fixed_version,
+                vulnerabilities_json,
+                score_model
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             scan_id,
             dependency["package_name"],
@@ -110,7 +164,12 @@ def save_scan(scan_data, dependencies):
             dependency["risk_score"],
             dependency["risk_level"],
             dependency["vulnerability_count"],
-            dependency["recommendation"]
+            dependency["recommendation"],
+            dependency.get("security_risk_score"),
+            dependency.get("security_risk_level"),
+            dependency.get("recommended_fixed_version"),
+            json.dumps(dependency.get("vulnerabilities", [])),
+            dependency.get("score_model", "split-v1")
         ))
 
     connection.commit()

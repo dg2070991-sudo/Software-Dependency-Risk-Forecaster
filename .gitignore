@@ -5,10 +5,15 @@ venv/
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Secrets
 .env
 .env.*
+*.pem
+*.key
 
 # Local databases
 *.db
@@ -21,15 +26,24 @@ uploads/
 
 # Backup files
 *.backup
+*.backup_*
 *.before_*
 *.bak
 
+# Backup folders and archives
+backup_*/
+*.zip
+
+# Design reference exports (not required at runtime)
+stitch_source/
+
+# Stale root-level duplicate; Flask serves templates/index.html
+/index.html
+
 # Editor settings
 .vscode/
+.idea/
 
 # Temporary files
 *.tmp
 .DS_Store
-
-# Old project backups
-backup_before_report_upgrade/
