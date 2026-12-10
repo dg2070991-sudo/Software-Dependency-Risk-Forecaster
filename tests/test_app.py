@@ -100,7 +100,12 @@ class RouteTests(unittest.TestCase):
 
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
-        self.assertEqual(health.get_json()["status"], "healthy")
+        payload = health.get_json()
+        self.assertEqual(payload["status"], "healthy")
+        self.assertEqual(payload["database"], "connected")
+
+    def test_database_connection_is_healthy(self):
+        self.assertTrue(app_module.check_connection())
 
     def test_history_endpoints(self):
         history = self.client.get("/api/history")
@@ -158,6 +163,17 @@ class UploadTests(unittest.TestCase):
         response = self.client.post("/api/upload", data={}, content_type="multipart/form-data")
         self.assertEqual(response.status_code, 400)
         self.assertIn("No file", response.get_json()["error"])
+
+    def test_oversized_upload_returns_json_413(self):
+        original_limit = app_module.app.config["MAX_CONTENT_LENGTH"]
+        app_module.app.config["MAX_CONTENT_LENGTH"] = 10
+        try:
+            response = self.post_file(b"requests==2.19.0\n")
+        finally:
+            app_module.app.config["MAX_CONTENT_LENGTH"] = original_limit
+
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("too large", response.get_json()["error"].lower())
 
 
 class NetworkFailureTests(unittest.TestCase):

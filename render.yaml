@@ -1,0 +1,35 @@
+# Render Blueprint for the RMIPR Software Dependency Risk Forecaster.
+# Deploy from https://render.com/ -> New -> Blueprint, then select this repo.
+#
+# Persistence note:
+# Scan history is stored in SQLite (database/dependency_risk.db). Free Render
+# web services have an ephemeral filesystem, so history is reset whenever the
+# service restarts, redeploys, or spins down after 15 minutes without traffic.
+# To keep history permanently, upgrade to a paid instance and attach a
+# persistent disk, then set DATABASE_PATH to the database file on that disk:
+#
+#   plan: 0.5c-512mb
+#   disk:
+#     name: rmipr-data
+#     mountPath: /var/data
+#     sizeGB: 1
+#   envVars:
+#     - key: DATABASE_PATH
+#       value: /var/data/dependency_risk.db
+
+services:
+  - type: web
+    name: rmipr-risk-forecaster
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180 --access-logfile - --error-logfile -
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: FLASK_DEBUG
+        value: "0"

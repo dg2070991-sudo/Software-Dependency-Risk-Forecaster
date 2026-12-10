@@ -2,8 +2,8 @@ import sqlite3
 import os
 import json
 
-DATABASE_PATH = os.path.join(
-    os.path.dirname(__file__),
+DATABASE_PATH = os.environ.get("DATABASE_PATH") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
     "database",
     "dependency_risk.db"
 )
@@ -11,9 +11,20 @@ DATABASE_PATH = os.path.join(
 
 def get_connection():
     """Create a connection to the SQLite database."""
-    connection = sqlite3.connect(DATABASE_PATH)
+    connection = sqlite3.connect(DATABASE_PATH, timeout=15)
     connection.row_factory = sqlite3.Row
     return connection
+
+
+def check_connection():
+    """Return True when the database file is reachable and queryable."""
+    try:
+        connection = get_connection()
+        connection.execute("SELECT 1").fetchone()
+        connection.close()
+        return True
+    except sqlite3.Error:
+        return False
 
 
 def init_db():

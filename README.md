@@ -184,7 +184,68 @@ uploads/                   Local uploaded requirements files (not committed)
 - Only exact, non-wildcard `==` pins are treated as installed versions for OSV
   checks.
 - The Flask development server is intended for local demonstration, not
-  production deployment.
+  production deployment. The app is served by Gunicorn in production.
 - There is no user authentication; this is a local college project.
 - Advisory CVSS vectors are used for severity when available, but the report
   primarily displays OSV severity and fixed-version metadata.
+
+## Deployment on Render
+
+The repository includes a Render Blueprint (`render.yaml`) that creates a
+Python web service:
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Python 3.12 |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180` |
+| Health check path | `/api/health` |
+| Branch | `main` |
+
+Deploy with the Blueprint:
+
+1. Sign in at <https://dashboard.render.com>.
+2. Choose **New → Blueprint** and connect the GitHub repository
+   `dg2070991-sudo/Software-Dependency-Risk-Forecaster`.
+3. Render reads `render.yaml` and creates the `rmipr-risk-forecaster` service.
+4. Wait for the build to finish, then open the generated
+   `https://<service-name>.onrender.com` URL.
+
+Every push to `main` triggers a new deploy (`autoDeployTrigger: commit`).
+
+### Environment variables
+
+All settings have safe defaults; none are required for the free deployment.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PYTHON_VERSION` | `3.12.7` | Python runtime selected by Render |
+| `FLASK_DEBUG` | `0` | Keeps debug mode off in production |
+| `DATABASE_PATH` | `database/dependency_risk.db` | SQLite file location |
+| `UPLOAD_FOLDER` | `uploads/` | Temporary upload directory |
+| `MAX_CONTENT_LENGTH` | `5242880` | Upload limit in bytes (5 MB) |
+| `SECRET_KEY` | unset | Optional Flask secret |
+
+### Data persistence
+
+SQLite works on Render, but a Free web service has an **ephemeral filesystem**.
+Scan history is lost when the service restarts, redeploys, or spins down after
+15 minutes of inactivity. This is a Render platform limitation, not an
+application bug.
+
+To keep scan history permanently, upgrade the service to a paid instance
+(`0.5c-512mb` or larger) and attach a persistent disk:
+
+```yaml
+disk:
+  name: rmipr-data
+  mountPath: /var/data
+  sizeGB: 1
+
+envVars:
+  - key: DATABASE_PATH
+    value: /var/data/dependency_risk.db
+```
+
+With those two changes the existing SQLite schema and migration logic keep
+working unchanged, and no PostgreSQL migration is required.

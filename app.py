@@ -1,25 +1,42 @@
 from flask import Flask, render_template, request, jsonify
 import json
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
 from database import (
     init_db,
     save_scan,
     get_scan_history,
-    get_scan_details
+    get_scan_details,
+    check_connection
 )
 from risk_analyser import analyze_dependencies
 import os
 import re
 from packaging.requirements import InvalidRequirement, Requirement
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 app = Flask(__name__)
 
-# Configuration
-UPLOAD_FOLDER = "uploads"
+# Configuration. Defaults keep local development working unchanged;
+# Render (or any host) can override each value with an environment variable.
+UPLOAD_FOLDER = os.environ.get(
+    "UPLOAD_FOLDER",
+    os.path.join(BASE_DIR, "uploads")
+)
 ALLOWED_EXTENSIONS = {"txt"}
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = int(
+    os.environ.get("MAX_CONTENT_LENGTH", 5 * 1024 * 1024)
+)
+
+if os.environ.get("SECRET_KEY"):
+    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
+# Render terminates TLS at its proxy. ProxyFix restores the original scheme,
+# host, and client address so redirects and logs are correct in production.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
@@ -119,10 +136,19 @@ def history_page():
 
 @app.route("/api/health")
 def health():
+    database_ok = check_connection()
+    payload = {
+        "status": "healthy" if database_ok else "unhealthy",
+        "database": "connected" if database_ok else "unavailable"
+    }
+    return jsonify(payload), (200 if database_ok else 503)
+
+
+@app.errorhandler(413)
+def file_too_large(_error):
     return jsonify({
-        "status": "healthy",
-        "database": "connected"
-    })
+        "error": "File is too large. The maximum upload size is 5 MB."
+    }), 413
 
 
 @app.route("/api/upload", methods=["POST"])
@@ -256,8 +282,10 @@ def scan_details(scan_id):
 
 
 if __name__ == "__main__":
+    # Local development entry point. In production Render runs the app through
+    # Gunicorn (see render.yaml), so debug mode is explicitly opt-in.
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+        debug=os.environ.get("FLASK_DEBUG", "0").lower() in ("1", "true", "yes")
     )
